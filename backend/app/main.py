@@ -1,12 +1,26 @@
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.core.database import Base, engine, get_db
+from app.models.user import User  # noqa: F401 - ensures SQLAlchemy registers the User table
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Runs once when the server starts: creates tables in Supabase
+    Base.metadata.create_all(bind=engine)
+    yield
+
 
 app = FastAPI(
     title="Software Security & QA Platform API",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
-# CORS allows your React frontend (running on port 5173) to talk to this backend (port 8000)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -17,8 +31,10 @@ app.add_middleware(
 
 
 @app.get("/api/v1/health", tags=["System"])
-def health_check():
+def health_check(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
     return {
         "status": "ok",
-        "message": "Backend is up and running!",
+        "database": "connected",
+        "message": "Backend and Supabase are up and running!",
     }
