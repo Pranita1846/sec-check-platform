@@ -243,3 +243,131 @@ export const projectsApi = {
   remove: (token: string, projectId: number) =>
     request<void>(`/projects/${projectId}`, { method: "DELETE" }, token),
 };
+export interface TestModule {
+  id: string;
+  pillar: "static" | "functional" | "dynamic" | "non_functional" | string;
+  name: string;
+  description: string;
+  estimated_sec: number;
+}
+
+export interface TestPackage {
+  id: string;
+  name: string;
+  badge: string;
+  description: string;
+  modules: string[];
+}
+
+export interface TestCatalog {
+  packages: TestPackage[];
+  modules: TestModule[];
+}
+
+export interface RecommendPlanResponse {
+  project_id: number;
+  prompt: string;
+  recommended_preset: string;
+  selected_modules: string[];
+  intent_tags: string[];
+  reasoning: string[];
+  focus_targets: Record<string, unknown>;
+  ai_powered: boolean;
+}
+
+export interface GeneratedTestSuite {
+  id: string;
+  module: string;
+  title: string;
+  filename: string;
+  framework: string;
+  language: string;
+  target_count: number;
+  syntax_valid: boolean;
+  code: string;
+}
+
+export interface ExecutionFinding {
+  module: string;
+  rule_id: string;
+  cwe: string;
+  severity: "critical" | "high" | "medium" | "low" | string;
+  title: string;
+  location: string;
+  snippet: string;
+  remediation: string;
+}
+
+export interface ExecutionResults {
+  overall_score: number;
+  pillar_scores: {
+    security: number;
+    functional: number;
+    hygiene_and_quality: number;
+  };
+  counts: {
+    strong: number;
+    working: number;
+    broken: number;
+    critical: number;
+    high: number;
+    medium: number;
+    low: number;
+  };
+  module_summaries: { module: string; status: string; detail: string }[];
+  strong: { module: string; title: string }[];
+  working: { module: string; title: string }[];
+  broken: ExecutionFinding[];
+  execution_logs: string[];
+}
+
+export interface TestRun {
+  id: number;
+  project_id: number;
+  owner_id: number;
+  user_prompt: string | null;
+  preset_id: string;
+  selected_modules: string[];
+  plan_reasoning: Record<string, unknown>;
+  generated_tests: GeneratedTestSuite[];
+  execution_results: ExecutionResults | null;
+  status: string;
+  strength_score: number | null;
+  created_at: string;
+  completed_at: string | null;
+}
+
+export const testsApi = {
+  catalog: (token: string) =>
+    request<TestCatalog>("/tests/catalog", { method: "GET" }, token),
+
+  recommend: (token: string, payload: { project_id: number; prompt: string }) =>
+    request<RecommendPlanResponse>(
+      "/tests/recommend",
+      { method: "POST", body: JSON.stringify(payload) },
+      token
+    ),
+
+  createRun: (
+    token: string,
+    payload: {
+      project_id: number;
+      prompt?: string;
+      preset_id: string;
+      selected_modules: string[];
+      plan_reasoning?: Record<string, unknown>;
+      auto_execute: boolean;
+    }
+  ) =>
+    request<TestRun>(
+      "/tests/runs",
+      { method: "POST", body: JSON.stringify(payload) },
+      token
+    ),
+
+  executeRun: (token: string, runId: number) =>
+    request<TestRun>(`/tests/runs/${runId}/execute`, { method: "POST" }, token),
+
+  listProjectRuns: (token: string, projectId: number) =>
+    request<TestRun[]>(`/tests/project/${projectId}`, { method: "GET" }, token),
+};

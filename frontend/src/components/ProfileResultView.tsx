@@ -43,7 +43,14 @@ const METHOD_COLORS: Record<string, string> = {
 interface Props {
   project: Project;
   onProjectUpdated?: (updated: Project) => void;
+  onProceedToStep2?: () => void;
 }
+
+export function ProfileResultView({
+  project,
+  onProjectUpdated,
+  onProceedToStep2,
+}: Props) 
 
 export function ProfileResultView({ project, onProjectUpdated }: Props) {
   const { token } = useAuth();
