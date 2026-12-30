@@ -10,6 +10,7 @@ from app.api.tests import router as tests_router
 from app.core.database import Base, engine, get_db
 from app.models.project import Project  # noqa: F401
 from app.models.test_run import TestRun  # noqa: F401
+from app.core.database import Base, engine, get_db
 from app.models.user import User  # noqa: F401
 
 
@@ -22,6 +23,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="VeriDock Security & QA Platform API",
     version="0.3.0",
+    title="Software Security & QA Platform API",
+    version="0.1.0",
     lifespan=lifespan,
 )
 

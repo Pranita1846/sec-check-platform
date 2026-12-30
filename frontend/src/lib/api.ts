@@ -144,6 +144,8 @@ async function request<T>(
   const isFormData = options.body instanceof FormData;
   const headers: Record<string, string> = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
     ...(options.headers as Record<string, string>),
   };
 
@@ -163,6 +165,10 @@ async function request<T>(
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    // Handles both FastAPI string errors (401/409) and validation arrays (422)
     let message = "Request failed. Please try again.";
     if (typeof data?.detail === "string") {
       message = data.detail;
